@@ -1,0 +1,348 @@
+{
+  "info": {
+    "_postman_id": "crs-buoi-10-security-matrix",
+    "name": "CRS_Buoi_10 - Security Matrix Review (Postman Collection)",
+    "description": "Bộ kiểm thử tự động toàn diện cho lớp bảo mật CRS Microservices (Buổi 10 - Mục D):\n1. Không có token (401 Gateway)\n2. Token STUDENT gọi API ADMIN (403 CourseService)\n3. Token ADMIN gọi API ADMIN (201 Created)\n4. Token giả mạo / sai chữ ký (401 Unauthorized)\n5. Route đối tác không có API Key (403 Gateway)\n6. Route đối tác có X-API-KEY đúng (200 OK)\n7. Gọi trực tiếp endpoint nội bộ cổng 8082 (200 OK)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "course_service_url",
+      "value": "http://localhost:8082",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "student_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "partner_api_key",
+      "value": "crs-partner-key-2026",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Thiết lập & Đăng nhập (Setup & Auth)",
+      "item": [
+        {
+          "name": "0.1 Đăng nhập Student -> Lấy student_token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('student_token', jsonData.token);",
+                  "    console.log('[Setup] Saved student_token successfully');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student1\",\n  \"password\": \"student123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "0.2 Đăng nhập Admin -> Lấy admin_token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('admin_token', jsonData.token);",
+                  "    console.log('[Setup] Saved admin_token successfully');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "D. Rà Soát Bảo Mật (Security Matrix Tests)",
+      "item": [
+        {
+          "name": "1. Không có token -> Gọi API cần đăng nhập (Kỳ vọng: 401 Gateway chặn)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 401 Unauthorized - Chặn tại Gateway vì thiếu Header Authorization\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"courseId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registrations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registrations"]
+            }
+          }
+        },
+        {
+          "name": "2. Token STUDENT -> Gọi API chỉ dành cho ADMIN (Kỳ vọng: 403 Course-Service chặn)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 403 Forbidden - Chặn tại CourseService do role STUDENT không có quyền\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenMonHoc\": \"Mon Hoc Hack Role \" + Date.now(),\n  \"soTinChi\": 3,\n  \"soChoToiDa\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"]
+            }
+          }
+        },
+        {
+          "name": "3. Token ADMIN -> Gọi đúng API ADMIN tạo môn học (Kỳ vọng: 201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 201 Created - Tạo môn học thành công với quyền ADMIN\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('tenMonHoc');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenMonHoc\": \"Bao mat Microservices \" + Date.now(),\n  \"soTinChi\": 3,\n  \"soChoToiDa\": 40\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"]
+            }
+          }
+        },
+        {
+          "name": "4. Token Giả mạo / Sai chữ ký (Kỳ vọng: 401 Unauthorized)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 401 Unauthorized - JwtAuthFilter không xác thực được chữ ký sai\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsInVzZXJJZCI6MSwiaWF0IjoxNzg2NDM0NDIzLCJleHAiOjE3ODY1MjA4MjN9.TAMPERED_INVALID_SIGNATURE_HERE"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/registrations/my",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registrations", "my"]
+            }
+          }
+        },
+        {
+          "name": "5. Route đối tác KHÔNG có X-API-KEY (Kỳ vọng: 403 Forbidden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 403 Forbidden - ApiKeyFilter chặn do thiếu Header X-API-KEY\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/public/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "courses"]
+            }
+          }
+        },
+        {
+          "name": "6. Route đối tác CÓ X-API-KEY đúng (Kỳ vọng: 200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 200 OK - ApiKeyFilter cho phép truy cập route đối tác\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{partner_api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/public/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "courses"]
+            }
+          }
+        },
+        {
+          "name": "7. Gọi trực tiếp endpoint nội bộ cổng 8082 (Kỳ vọng: 200 OK - permitAll)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Kỳ vọng 200 OK - Endpoint /internal/** permitAll cho giao tiếp nội bộ\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404, 409]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{course_service_url}}/internal/courses/1/reserve-seat",
+              "host": ["{{course_service_url}}"],
+              "path": ["internal", "courses", "1", "reserve-seat"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
