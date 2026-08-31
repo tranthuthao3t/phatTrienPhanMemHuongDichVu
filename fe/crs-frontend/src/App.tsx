@@ -1,17 +1,26 @@
 // path: crs-frontend/src/App.tsx 
 // purpose: Root Component cua ung dung CRS, cau hinh Ant Design ConfigProvider va RouterProvider
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ConfigProvider, App as AntdApp } from 'antd';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './configs/routesConfig';
-import { darkThemeConfig } from './configs/themeConfig';
+import { lightThemeConfig } from './configs/themeConfig';
+import { AuthProvider } from './context/AuthContext';
+import { initAuthStorage } from './features/auth/services/authService';
 
 export default function App() {
+  useEffect(() => {
+    // Khi chay: lay tat ca gia tri / bien user info luu vao localStorage
+    initAuthStorage();
+  }, []);
+
   return (
-    <ConfigProvider theme={darkThemeConfig}>
+    <ConfigProvider theme={lightThemeConfig}>
       <AntdApp>
-        <RouterProvider router={router} />
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
       </AntdApp>
     </ConfigProvider>
   );

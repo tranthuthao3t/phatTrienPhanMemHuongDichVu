@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LoginResponseDTO {
 
+    private Long userId;
     private String token;
     private String username;
     private String role;

@@ -11,5 +11,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     boolean existsByTenMonHocIgnoreCase(String tenMonHoc);
 
+    boolean existsByTenMonHocIgnoreCaseAndIdNot(String tenMonHoc, Long id);
+
     Page<Course> findByTenMonHocContainingIgnoreCase(String keyword, Pageable pageable);
 }

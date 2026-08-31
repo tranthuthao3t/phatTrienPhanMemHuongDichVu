@@ -77,10 +77,25 @@ public class CourseService {
     public CourseDTO update(Long id, CourseDTO dto) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Khong tim thay mon hoc id = " + id));
+
+        if (courseRepository.existsByTenMonHocIgnoreCaseAndIdNot(dto.getTenMonHoc(), id)) {
+            throw new IllegalArgumentException("Ten mon hoc da ton tai");
+        }
+
+        // Tinh so luong sinh vien da dang ky hien tai
+        int soChoToiDaCu = course.getSoChoToiDa() != null ? course.getSoChoToiDa() : 0;
+        int soChoConLaiCu = course.getSoChoConLai() != null ? course.getSoChoConLai() : 0;
+        int daDangKy = Math.max(0, soChoToiDaCu - soChoConLaiCu);
+
+        if (dto.getSoChoToiDa() < daDangKy) {
+            throw new IllegalArgumentException("So cho toi da moi khong duoc nho hon so sinh vien da dang ky (" + daDangKy + " sinh vien)");
+        }
+
         course.setTenMonHoc(dto.getTenMonHoc());
         course.setSoTinChi(dto.getSoTinChi());
         course.setSoChoToiDa(dto.getSoChoToiDa());
-        // Khong cho sua truc tiep soChoConLai qua API update thong thuong
+        // Cap nhat lai so cho con lai theo so cho toi da moi tru di so da dang ky
+        course.setSoChoConLai(dto.getSoChoToiDa() - daDangKy);
 
         return toDTO(courseRepository.save(course));
     }

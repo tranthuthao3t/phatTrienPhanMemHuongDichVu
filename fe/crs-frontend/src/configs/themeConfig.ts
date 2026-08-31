@@ -42,8 +42,40 @@ export const lightThemeConfig: ThemeConfig = {
     colorInfo: '#4f46e5',
     colorSuccess: '#10b981',
     colorWarning: '#f59e0b',
-    colorError: '#f43f5e',
+    colorError: '#ef4444',
     borderRadius: 8,
     fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    colorBgBase: '#f8fafc',
+    colorBgContainer: '#ffffff',
+    colorBgElevated: '#ffffff',
+    colorBorder: '#e2e8f0',
+    colorBorderSecondary: '#f1f5f9',
+    colorText: '#0f172a',
+    colorTextSecondary: '#64748b',
+  },
+  components: {
+    Layout: {
+      headerBg: '#ffffff',
+      bodyBg: '#f8fafc',
+      siderBg: '#ffffff',
+    },
+    Card: {
+      colorBgContainer: '#ffffff',
+    },
+    Table: {
+      headerBg: '#f8fafc',
+      headerColor: '#334155',
+      headerSplitColor: '#e2e8f0',
+      rowHoverBg: '#f8fafc',
+      borderColor: '#e2e8f0',
+      colorBgContainer: '#ffffff',
+    },
+    Menu: {
+      itemColor: '#475569',
+      itemHoverColor: '#4f46e5',
+      itemSelectedColor: '#4f46e5',
+      itemSelectedBg: '#eef2ff',
+    },
   },
 };
+

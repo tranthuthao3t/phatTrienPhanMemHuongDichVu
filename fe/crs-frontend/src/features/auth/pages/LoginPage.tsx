@@ -5,11 +5,15 @@ import React, { useState } from 'react';
 import { Form, Input, Button, Alert } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { authService } from '../services/authService';
+import axios from 'axios';
+import { login as loginApi } from '../../../api/authApi';
+import { useAuth } from '../../../context/AuthContext';
 import type { LoginRequest } from '../../../types/auth';
+import type { ApiErrorResponse } from '../../../types/apiError';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -17,12 +21,15 @@ export default function LoginPage() {
     setLoading(true);
     setErrorMessage('');
     try {
-      await authService.login(values);
+      const res = await loginApi(values);
+      login(res.data);
       navigate('/courses');
     } catch (err: any) {
-      setErrorMessage(
-        err.response?.data?.message || 'Đăng nhập thất bại. Kiểm tra lại thông tin.'
-      );
+      if (axios.isAxiosError<ApiErrorResponse>(err) && err.response?.data?.message) {
+        setErrorMessage(err.response.data.message);
+      } else {
+        setErrorMessage('Sai username hoặc password, vui lòng thử lại.');
+      }
     } finally {
       setLoading(false);
     }

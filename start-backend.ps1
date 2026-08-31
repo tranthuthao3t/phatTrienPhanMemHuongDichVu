@@ -1,5 +1,5 @@
-# ===================================================================
-# CRS - Khởi chạy Backend Microservices (PowerShell)
+﻿# ===================================================================
+# CRS - Khoi chay Backend Microservices (PowerShell)
 # ===================================================================
 $ErrorActionPreference = "Continue"
 
@@ -18,8 +18,6 @@ Write-Host "      CRS - COURSE REGISTRATION SYSTEM (MICROSERVICES)           " -
 Write-Host "===================================================================" -ForegroundColor Cyan
 Write-Host "[INFO] Backend Path: $beDir" -ForegroundColor Gray
 
-# Kiểm tra các port trước khi chạy
-$ports = @(8081, 8082, 8083, 8080)
 $services = @(
     @{ Name = "auth-service"; Port = 8081; Dir = "auth-service"; Title = "CRS - Auth Service (8081)" },
     @{ Name = "course-service"; Port = 8082; Dir = "course-service"; Title = "CRS - Course Service (8082)" },
@@ -40,7 +38,7 @@ foreach ($svc in $services) {
 }
 
 Write-Host "`n-------------------------------------------------------------------" -ForegroundColor Cyan
-Write-Host "[THÀNH CÔNG] Tất cả Microservices đã được khởi động trong các cửa sổ riêng!" -ForegroundColor Green
+Write-Host "[THANH CONG] Tat ca Microservices da duoc khoi dong trong cac cua so rieng!" -ForegroundColor Green
 Write-Host "API Gateway: http://localhost:8080" -ForegroundColor White
-Write-Host "Dừng các service bằng lệnh: .\stop-backend.ps1" -ForegroundColor Yellow
+Write-Host "Dung cac service bang lenh: .\stop-backend.ps1" -ForegroundColor Yellow
 Write-Host "===================================================================" -ForegroundColor Cyan

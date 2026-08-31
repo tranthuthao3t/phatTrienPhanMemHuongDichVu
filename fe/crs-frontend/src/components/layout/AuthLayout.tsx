@@ -23,13 +23,13 @@ export default function AuthLayout({
     <Layout
       style={{
         minHeight: '100vh',
-        background: '#0b0f19',
+        background: '#f8fafc',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 24,
         backgroundImage:
-          'radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 60%)',
+          'radial-gradient(circle at 50% 30%, rgba(79, 70, 229, 0.06) 0%, transparent 60%)',
       }}
     >
       <Content style={{ width: '100%', maxWidth: 440 }}>
@@ -39,7 +39,7 @@ export default function AuthLayout({
               width: 50,
               height: 50,
               borderRadius: 12,
-              background: 'linear-gradient(135deg, #6366f1, #06b6d4)',
+              background: 'linear-gradient(135deg, #4f46e5, #0284c7)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -47,23 +47,24 @@ export default function AuthLayout({
               fontWeight: 800,
               fontSize: 22,
               marginBottom: 12,
-              boxShadow: '0 4px 20px rgba(99, 102, 241, 0.4)',
+              boxShadow: '0 4px 20px rgba(79, 70, 229, 0.3)',
             }}
           >
             CRS
           </div>
-          <Title level={2} style={{ color: '#f8fafc', margin: 0 }}>
+          <Title level={2} style={{ color: '#0f172a', margin: 0 }}>
             {title}
           </Title>
-          <Text style={{ color: '#94a3b8' }}>{subtitle}</Text>
+          <Text style={{ color: '#64748b' }}>{subtitle}</Text>
         </div>
 
         <Card
           className="glass-panel"
           style={{
-            background: 'rgba(22, 30, 49, 0.85)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: '#ffffff',
+            border: '1px solid #e2e8f0',
             borderRadius: 16,
+            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.05)',
           }}
         >
           {children || <Outlet />}

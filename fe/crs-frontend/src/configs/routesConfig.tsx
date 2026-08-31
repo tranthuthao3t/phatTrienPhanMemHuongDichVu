@@ -4,9 +4,13 @@
 import React from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { MainLayout, AuthLayout } from '../components/layout';
-import { CourseListPage } from '../features/courses';
-import { RegistrationListPage } from '../features/registrations';
+import ProtectedRoute from '../components/ProtectedRoute';
+import CoursesPage from '../pages/CoursesPage';
+import AdminCoursesPage from '../pages/AdminCoursesPage';
+import RegisterCoursePage from '../pages/RegisterCoursePage';
+import MyRegistrationsPage from '../pages/MyRegistrationsPage';
 import { LoginPage } from '../features/auth';
+import { RegistrationListPage } from '../features/registrations';
 
 export const router = createBrowserRouter([
   {
@@ -19,15 +23,39 @@ export const router = createBrowserRouter([
       },
       {
         path: 'courses',
-        element: <CourseListPage />,
+        element: <CoursesPage />,
+      },
+      {
+        path: 'admin/courses',
+        element: (
+          <ProtectedRoute requiredRole="ADMIN">
+            <AdminCoursesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'register-course',
+        element: (
+          <ProtectedRoute requiredRole="STUDENT">
+            <RegisterCoursePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'registrations',
-        element: <RegistrationListPage />,
+        element: (
+          <ProtectedRoute requiredRole="STUDENT">
+            <MyRegistrationsPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'my-registrations',
-        element: <RegistrationListPage />,
+        element: (
+          <ProtectedRoute requiredRole="STUDENT">
+            <MyRegistrationsPage />
+          </ProtectedRoute>
+        ),
       },
     ],
   },
@@ -41,13 +69,17 @@ export const router = createBrowserRouter([
       },
       {
         index: true,
-        element: <Navigate to="/auth/login" replace />,
+        element: <Navigate to="/login" replace />,
       },
     ],
   },
   {
     path: '/login',
-    element: <Navigate to="/auth/login" replace />,
+    element: (
+      <AuthLayout title="CRS Portal" subtitle="Đăng nhập vào Hệ Thống Đăng Ký Học Phần">
+        <LoginPage />
+      </AuthLayout>
+    ),
   },
   {
     path: '*',

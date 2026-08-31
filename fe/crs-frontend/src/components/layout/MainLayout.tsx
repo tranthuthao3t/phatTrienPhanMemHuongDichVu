@@ -22,9 +22,9 @@ export default function MainLayout({ children }: MainLayoutProps) {
   };
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#0b0f19' }}>
+    <Layout style={{ minHeight: '100vh', background: '#f8fafc' }}>
       <AppSidebar collapsed={collapsed} />
-      <Layout style={{ background: '#0b0f19' }}>
+      <Layout style={{ background: '#f8fafc' }}>
         <AppHeader collapsed={collapsed} onToggleCollapse={toggleCollapse} />
         <Content
           style={{

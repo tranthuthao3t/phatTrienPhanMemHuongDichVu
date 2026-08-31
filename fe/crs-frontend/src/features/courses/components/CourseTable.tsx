@@ -1,22 +1,23 @@
-// path: crs-frontend/src/features/courses/components/CourseTable.tsx
-// purpose: Table hien thi danh sach mon hoc su dung CustomTable
-
 import React from 'react';
 import type { Course } from '../../../types/course';
 import type { LoadState } from '../../../types/common';
 import { CustomTable } from '../../../components/shared';
 import type { ColumnsType } from 'antd/es/table';
-import { Tag } from 'antd';
-import { BookOutlined } from '@ant-design/icons';
+import { Tag, Button, Space, Popconfirm } from 'antd';
+import { BookOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 
 interface CourseTableProps {
   courses: Course[];
   state: LoadState;
   errorMessage: string;
   onRetry: () => void;
+  onEdit?: (course: Course) => void;
+  onDelete?: (course: Course) => void;
+  onRegister?: (course: Course) => void;
+  registeringId?: number | null;
 }
 
-export default function CourseTable({ courses, state, errorMessage, onRetry }: CourseTableProps) {
+export default function CourseTable({ courses, state, errorMessage, onRetry, onEdit, onDelete, onRegister, registeringId }: CourseTableProps) {
   const columns: ColumnsType<Course> = [
     {
       title: 'Mã môn',
@@ -24,15 +25,15 @@ export default function CourseTable({ courses, state, errorMessage, onRetry }: C
       key: 'id',
       width: 90,
       align: 'center',
-      render: (id: number) => <span style={{ color: '#94a3b8', fontFamily: 'monospace' }}>#{id}</span>,
+      render: (id: number) => <span style={{ color: '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>#{id}</span>,
     },
     {
       title: 'Tên môn học',
       dataIndex: 'tenMonHoc',
       key: 'tenMonHoc',
       render: (text: string) => (
-        <span style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <BookOutlined style={{ color: '#6366f1' }} />
+        <span style={{ fontWeight: 600, color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <BookOutlined style={{ color: '#4f46e5', fontSize: 16 }} />
           {text}
         </span>
       ),
@@ -43,7 +44,11 @@ export default function CourseTable({ courses, state, errorMessage, onRetry }: C
       key: 'soTinChi',
       width: 120,
       align: 'center',
-      render: (credits: number) => <Tag color="blue">{credits} TC</Tag>,
+      render: (credits: number) => (
+        <Tag color="blue" style={{ borderRadius: 6, fontWeight: 600, padding: '1px 8px' }}>
+          {credits} TC
+        </Tag>
+      ),
     },
     {
       title: 'Số chỗ còn lại',
@@ -51,14 +56,87 @@ export default function CourseTable({ courses, state, errorMessage, onRetry }: C
       width: 180,
       align: 'center',
       render: (_: any, record: Course) => {
-        const isFull = record.soChoConLai === 0;
+        const soChoConLai = Math.min(record.soChoConLai ?? 0, record.soChoToiDa ?? 0);
+        const isFull = soChoConLai === 0;
         return (
-          <Tag color={isFull ? 'error' : 'success'} style={{ padding: '2px 10px', fontSize: 13 }}>
-            {record.soChoConLai} / {record.soChoToiDa} chỗ
+          <Tag
+            color={isFull ? 'error' : 'success'}
+            style={{ padding: '2px 10px', fontSize: 13, borderRadius: 6, fontWeight: 500 }}
+          >
+            {soChoConLai} / {record.soChoToiDa} chỗ
           </Tag>
         );
       },
     },
+    ...(onEdit || onDelete || onRegister
+      ? [
+          {
+            title: 'Thao tác',
+            key: 'actions',
+            width: 180,
+            align: 'center' as const,
+            render: (_: any, record: Course) => {
+              const soChoConLai = Math.min(record.soChoConLai ?? 0, record.soChoToiDa ?? 0);
+              const isFull = soChoConLai === 0;
+              return (
+                <Space size="small">
+                  {onEdit && (
+                    <Button
+                      type="link"
+                      size="small"
+                      icon={<EditOutlined />}
+                      onClick={() => onEdit(record)}
+                      style={{ color: '#4f46e5', fontWeight: 500 }}
+                    >
+                      Sửa
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Popconfirm
+                      title="Xoá môn học"
+                      description={`Bạn có chắc muốn xoá môn "${record.tenMonHoc}" không?`}
+                      onConfirm={() => onDelete(record)}
+                      okText="Xoá"
+                      cancelText="Huỷ"
+                      okButtonProps={{ danger: true }}
+                    >
+                      <Button
+                        type="link"
+                        danger
+                        size="small"
+                        icon={<DeleteOutlined />}
+                        style={{ fontWeight: 500 }}
+                      >
+                        Xoá
+                      </Button>
+                    </Popconfirm>
+                  )}
+                  {onRegister && (
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => onRegister(record)}
+                      disabled={isFull || registeringId === record.id}
+                      loading={registeringId === record.id}
+                      style={{
+                        borderRadius: 6,
+                        fontWeight: 600,
+                        backgroundColor: isFull ? undefined : '#4f46e5',
+                      }}
+                    >
+                      {registeringId === record.id
+                        ? 'Đang đăng ký...'
+                        : isFull
+                        ? 'Hết chỗ'
+                        : 'Đăng ký'}
+                    </Button>
+                  )}
+                </Space>
+              );
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -73,3 +151,4 @@ export default function CourseTable({ courses, state, errorMessage, onRetry }: C
     />
   );
 }
+

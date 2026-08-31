@@ -3,7 +3,18 @@
 
 import axiosClient from '../../../services/axiosClient';
 import { API_ENDPOINTS } from '../../../constants/apiEndpoints';
-import type { Course, PagedResponse } from '../../../types/course';
+import type { Course, PagedResponse, CourseFormValues } from '../../../types/course';
+
+const toPayload = (values: CourseFormValues | Omit<Course, 'id' | 'soChoConLai'> | Partial<Course>) => {
+  if ('soTinChi' in values && typeof values.soTinChi === 'string') {
+    return {
+      tenMonHoc: (values.tenMonHoc || '').trim(),
+      soTinChi: Number(values.soTinChi),
+      soChoToiDa: Number(values.soChoToiDa),
+    };
+  }
+  return values;
+};
 
 export const courseService = {
   /** Lay danh sach mon hoc kem tim kiem va phan trang */
@@ -19,13 +30,13 @@ export const courseService = {
   },
 
   /** Tao mon hoc moi (ADMIN) */
-  createCourse: (data: Omit<Course, 'id' | 'soChoConLai'>) => {
-    return axiosClient.post<Course>(API_ENDPOINTS.COURSES, data);
+  createCourse: (data: CourseFormValues | Omit<Course, 'id' | 'soChoConLai'>) => {
+    return axiosClient.post<Course>(API_ENDPOINTS.COURSES, toPayload(data));
   },
 
   /** Cap nhat mon hoc (ADMIN) */
-  updateCourse: (id: number | string, data: Partial<Course>) => {
-    return axiosClient.put<Course>(API_ENDPOINTS.COURSE_BY_ID(id), data);
+  updateCourse: (id: number | string, data: CourseFormValues | Partial<Course>) => {
+    return axiosClient.put<Course>(API_ENDPOINTS.COURSE_BY_ID(id), toPayload(data));
   },
 
   /** Xoa mon hoc (ADMIN) */
@@ -35,3 +46,4 @@ export const courseService = {
 };
 
 export default courseService;
+

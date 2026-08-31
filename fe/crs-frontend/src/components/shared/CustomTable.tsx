@@ -148,53 +148,41 @@ export default function CustomTable<T extends object>({
   }
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: darkMode ? antTheme.darkAlgorithm : antTheme.defaultAlgorithm,
-        token: {
-          colorPrimary: '#6366f1',
-          borderRadius: 8,
-          colorBgContainer: darkMode ? 'rgba(22, 30, 49, 0.75)' : '#ffffff',
-          colorBorderSecondary: darkMode ? 'rgba(255, 255, 255, 0.08)' : '#f0f0f0',
-        },
-      }}
-    >
-      <div style={{ width: '100%', ...style }} className={className}>
-        {(headerTitle || extraActions) && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 16,
-              flexWrap: 'wrap',
-              gap: 12,
-            }}
-          >
-            {headerTitle && <div style={{ fontSize: 16, fontWeight: 600 }}>{headerTitle}</div>}
-            {extraActions && <div>{extraActions}</div>}
-          </div>
-        )}
-
-        <Table<T>
-          rowKey={rowKey}
-          columns={columns}
-          dataSource={tableData}
-          loading={isLoading}
-          pagination={renderPagination()}
-          locale={{
-            emptyText: (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={emptyText}
-                style={{ margin: '32px 0' }}
-              />
-            ),
+    <div style={{ width: '100%', ...style }} className={className}>
+      {(headerTitle || extraActions) && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 16,
+            flexWrap: 'wrap',
+            gap: 12,
           }}
-          bordered
-          {...restProps}
-        />
-      </div>
-    </ConfigProvider>
+        >
+          {headerTitle && <div style={{ fontSize: 16, fontWeight: 600, color: '#0f172a' }}>{headerTitle}</div>}
+          {extraActions && <div>{extraActions}</div>}
+        </div>
+      )}
+
+      <Table<T>
+        rowKey={rowKey}
+        columns={columns}
+        dataSource={tableData}
+        loading={isLoading}
+        pagination={renderPagination()}
+        locale={{
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={emptyText}
+              style={{ margin: '32px 0' }}
+            />
+          ),
+        }}
+        bordered={false}
+        {...restProps}
+      />
+    </div>
   );
 }

@@ -13,7 +13,7 @@ export default function AppFooter() {
       style={{
         textAlign: 'center',
         background: 'transparent',
-        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+        borderTop: '1px solid #e2e8f0',
         padding: '16px 24px',
       }}
     >
